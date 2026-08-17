@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Little Question ❤️</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(135deg,#ffe3ee,#fff7fb);
+    color:#34252b; overflow:hidden;
+  }
+  .card{
+    width:min(92vw,520px); min-height:560px; padding:32px 24px;
+    background:rgba(255,255,255,.96); border-radius:30px;
+    box-shadow:0 20px 60px rgba(94,43,63,.16);
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .screen{display:none; animation:fade .35s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .heart{font-size:68px; margin:12px 0}
+  h1{font-size:30px; margin:10px 0 8px}
+  h2{font-size:24px; margin:18px 0 8px}
+  p{color:#765d67; line-height:1.5}
+  .sub{font-size:15px}
+  .btn{
+    border:0; border-radius:999px; padding:14px 24px; font-size:17px;
+    font-weight:700; cursor:pointer; transition:.18s; margin:8px;
+  }
+  .yes{background:#ff4f83;color:white;box-shadow:0 8px 20px rgba(255,79,131,.28)}
+  .yes:hover{transform:scale(1.06)}
+  .ghost{background:#f3edf0;color:#634f57}
+  .actions{position:relative;height:150px;margin-top:24px}
+  #noBtn{position:absolute;left:55%;top:30px}
+  .option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+  .option{
+    border:2px solid #f0dfe6;background:#fff;border-radius:18px;padding:17px 10px;
+    font-size:17px;cursor:pointer;transition:.18s
+  }
+  .option:hover{transform:translateY(-2px)}
+  .option.selected{border-color:#ff4f83;background:#fff0f5}
+  input[type=date],input[type=time]{
+    width:100%;padding:15px;border:2px solid #f0dfe6;border-radius:16px;
+    font-size:17px;margin:10px 0 18px;background:white
+  }
+  .next{width:100%;margin:8px 0}
+  .summary{
+    text-align:left;background:#fff7fa;border-radius:20px;padding:18px;margin:22px 0;
+    border:1px solid #f5dce6
+  }
+  .summary div{margin:9px 0}
+  .tiny{font-size:12px;color:#9b7f89}
+  .success-heart{font-size:82px;animation:pulse 1s infinite alternate}
+  @keyframes pulse{to{transform:scale(1.12)}}
+  .float{position:fixed;pointer-events:none;animation:up 3.5s linear forwards;font-size:25px}
+  @keyframes up{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <section class="screen active" id="s1">
+    <div class="heart">🥰</div>
+    <h1>Will you go on a date with me?</h1>
+    <p id="tease">I have one very important question for you... 👀</p>
+    <div class="actions">
+      <button class="btn yes" id="yes1">YES ❤️</button>
+      <button class="btn ghost" id="noBtn">NO 😏</button>
+    </div>
+    <div class="tiny">Choose carefully. 😌</div>
+  </section>
+
+  <section class="screen" id="s2">
+    <div class="heart">📅</div>
+    <h2>Yesss! So... when are you free?</h2>
+    <p>Pick a date for our little adventure. ❤️</p>
+    <input type="date" id="date">
+    <button class="btn yes next" id="to3">Continue →</button>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="heart">⏰</div>
+    <h2>And what time works for you?</h2>
+    <p>Pick your preferred time. I promise I'll be there. 😌</p>
+    <input type="time" id="time">
+    <button class="btn yes next" id="to4">Continue →</button>
+  </section>
+
+  <section class="screen" id="s4">
+    <div class="heart">😋</div>
+    <h2>What are we feeling?</h2>
+    <p>Pick one... or pick several. I'm not judging. 😂</p>
+    <div class="option-grid" id="foods">
+      <button class="option" data-food="🍕 Pizza">🍕 Pizza</button>
+      <button class="option" data-food="🍣 Sushi">🍣 Sushi</button>
+      <button class="option" data-food="🍔 Burgers">🍔 Burgers</button>
+      <button class="option" data-food="🍝 Pasta">🍝 Pasta</button>
+      <button class="option" data-food="🌮 Tacos">🌮 Tacos</button>
+      <button class="option" data-food="☕ Coffee">☕ Coffee</button>
+      <input id="customFood" type="text" placeholder="Or tell me what you want to eat... 😋"
+             style="grid-column:1/-1;width:100%;padding:16px;border:2px solid #f0dfe6;border-radius:18px;font-size:16px;outline:none;">
+    </div>
+    <button class="btn yes next" id="to5">That's my choice ❤️</button>
+  </section>
+
+  <section class="screen" id="s5">
+    <div class="heart">💌</div>
+    <h2>Okay... it's officially a date!</h2>
+    <p>Here's what you picked:</p>
+    <div class="summary" id="summary"></div>
+    <button class="btn yes next" id="whatsapp">Send this to me on WhatsApp 💚</button>
+    <button class="btn ghost next" id="restart">Start over</button>
+    <p class="tiny">WhatsApp will open with the message ready. You'll just need to tap Send.</p>
+  </section>
+
+</div>
+
+<script>
+const state = {date:"", time:"", foods:[]};
+const screens = [...document.querySelectorAll(".screen")];
+const noBtn = document.getElementById("noBtn");
+const tease = document.getElementById("tease");
+let noAttempts = 0;
+
+function show(n){
+  screens.forEach((s,i)=>s.classList.toggle("active",i===n-1));
+}
+function moveNo(){
+  noAttempts++;
+  const box = noBtn.parentElement;
+  const maxX = Math.max(0, box.clientWidth - noBtn.offsetWidth);
+  const maxY = Math.max(0, box.clientHeight - noBtn.offsetHeight);
+  noBtn.style.left = Math.random()*maxX + "px";
+  noBtn.style.top = Math.random()*maxY + "px";
+  const msgs = [
+    "Are you sure? 👀",
+    "Nice try 😂",
+    "Why are you chasing the NO button? 😭",
+    "NO is getting shy now 🏃‍♀️💨",
+    "Okay, this button refuses to cooperate 😈",
+    "I think YES is looking much better... ❤️"
+  ];
+  tease.textContent = msgs[Math.min(noAttempts-1,msgs.length-1)];
+}
+noBtn.addEventListener("mouseenter",moveNo);
+noBtn.addEventListener("touchstart",e=>{e.preventDefault();moveNo()},{passive:false});
+noBtn.addEventListener("click",e=>{e.preventDefault();moveNo()});
+
+document.getElementById("yes1").onclick=()=>show(2);
+
+document.getElementById("to3").onclick=()=>{
+  const v=document.getElementById("date").value;
+  if(!v){alert("Pick a date first 😊");return;}
+  state.date=v; show(3);
+};
+
+document.getElementById("to4").onclick=()=>{
+  const v=document.getElementById("time").value;
+  if(!v){alert("Pick a time first 😊");return;}
+  state.time=v; show(4);
+};
+
+document.querySelectorAll(".option").forEach(btn=>{
+  btn.onclick=()=>{
+    btn.classList.toggle("selected");
+    const food=btn.dataset.food;
+    if(state.foods.includes(food)) state.foods=state.foods.filter(x=>x!==food);
+    else state.foods.push(food);
+  };
+});
+
+document.getElementById("to5").onclick=()=>{
+  const custom = document.getElementById("customFood").value.trim();
+  if(custom){
+    state.foods = state.foods.filter(x => !x.startsWith("✍️ "));
+    state.foods.push("✍️ " + custom);
+  }
+  if(!state.foods.length){alert("Pick something or type your own choice 😋");return;}
+  const d=new Date(state.date+"T00:00:00");
+  const niceDate=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const t=new Date("1970-01-01T"+state.time);
+  const niceTime=t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  document.getElementById("summary").innerHTML=
+    `<div>📅 <b>Date:</b> ${niceDate}</div>
+     <div>⏰ <b>Time:</b> ${niceTime}</div>
+     <div>🍽️ <b>Feeling:</b> ${state.foods.join(", ")}</div>`;
+  show(5);
+  hearts();
+};
+
+document.getElementById("whatsapp").onclick=()=>{
+  const d=new Date(state.date+"T00:00:00");
+  const niceDate=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const t=new Date("1970-01-01T"+state.time);
+  const niceTime=t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  const text =
+`Hey! ❤️ I said YES to the date! 🥰
+
+📅 Date: ${niceDate}
+⏰ Time: ${niceTime}
+🍽️ What I'm feeling: ${state.foods.join(", ")}
+
+So... it's officially a date! 😌❤️`;
+
+  // Opens WhatsApp with the selected details pre-filled.
+  window.location.href="https://wa.me/919036624557?text="+encodeURIComponent(text);
+};
+
+document.getElementById("restart").onclick=()=>{
+  state.date=""; state.time=""; state.foods=[];
+  document.getElementById("date").value="";
+  document.getElementById("time").value="";
+  document.getElementById("customFood").value="";
+  document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+  show(1);
+};
+
+function hearts(){
+  for(let i=0;i<24;i++){
+    const x=document.createElement("div");
+    x.className="float";
+    x.textContent=["❤️","💕","💖","✨"][Math.floor(Math.random()*4)];
+    x.style.left=Math.random()*100+"vw";
+    x.style.top=(80+Math.random()*20)+"vh";
+    x.style.animationDelay=Math.random()*1.2+"s";
+    document.body.appendChild(x);
+    setTimeout(()=>x.remove(),4500);
+  }
+}
+</script>
+</body>
+</html>
